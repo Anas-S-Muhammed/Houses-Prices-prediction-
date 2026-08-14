@@ -1,112 +1,63 @@
-# Boston Housing Price Prediction
+# House Price Prediction
 
-This repository contains my work on predicting house prices using the **Boston Housing Dataset**. The goal of this project is to explore data, visualize relationships, build machine learning models, and understand the end-to-end workflow of a machine learning project.
+Regression models predicting median house value from the Boston Housing dataset, comparing a simple linear baseline against Random Forest.
 
----
+Note: this uses the classic Boston Housing dataset, which scikit-learn deprecated and removed from its built-in datasets in 2020 over an ethically questionable feature (a racial-composition proxy variable, `B`, included in the original data). Kept here for now since the model comparison is still valid, but flagging it — swapping to the California Housing dataset is the safer move for anything shown externally.
 
-## Table of Contents
+## What's here
 
-1. [Project Overview](#project-overview)  
-2. [Dataset](#dataset)  
-3. [Data Exploration & Visualization](#data-exploration--visualization)  
-4. [Machine Learning Models](#machine-learning-models)  
-   - Linear Regression  
-   - Random Forest Regression  
-5. [Evaluation](#evaluation)  
-6. [Next Steps / Future Work](#next-steps--future-work)  
-7. [Installation](#installation)  
+- Exploratory analysis: distribution of prices, correlation of each feature against `MEDV`, scatter plots with trend lines for the three strongest predictors (`RM`, `LSTAT`, `PTRATIO`)
+- Linear Regression baseline using `RM`, `LSTAT`, `PTRATIO` as inputs
+- Random Forest Regression using all 13 features
 
----
+## Results
 
-## Project Overview
+| Model | Features | MSE | RMSE |
+|---|---|---|---|
+| Linear Regression | RM, LSTAT, PTRATIO | 27.11 | 5.21 |
+| Random Forest (100 trees) | All 13 features | 7.90 | 2.81 |
 
-This project demonstrates:
-
-- Loading and exploring the Boston Housing Dataset  
-- Understanding feature correlations with house prices (`MEDV`)  
-- Visualizing important features with **scatter plots** and **trend lines**  
-- Building simple machine learning models:
-  - Linear Regression  
-  - Random Forest Regression  
-- Evaluating models using **Mean Squared Error (MSE)** and **Root Mean Squared Error (RMSE)**  
-
----
+Random Forest cuts RMSE by more than half over the linear baseline — expected, since it can capture non-linear relationships and interactions the linear model can't, and it's using the full feature set instead of three hand-picked columns.
 
 ## Dataset
 
-The **Boston Housing Dataset** includes 506 houses with 13 features:
+506 houses, 13 features, target is `MEDV` (median home value in $1000s).
 
 | Feature | Description |
-|---------|-------------|
-| CRIM | Crime rate by town |
-| ZN | Proportion of residential land zoned for lots over 25,000 sq.ft. |
+|---|---|
+| CRIM | Per-capita crime rate by town |
+| ZN | Proportion of residential land zoned for large lots |
 | INDUS | Proportion of non-retail business acres per town |
-| CHAS | Charles River dummy variable (1 if tract bounds river; 0 otherwise) |
-| NOX | Nitric oxides concentration |
-| RM | Average number of rooms per dwelling |
-| AGE | Proportion of owner-occupied units built prior to 1940 |
-| DIS | Weighted distances to employment centers |
-| RAD | Index of accessibility to radial highways |
-| TAX | Full-value property-tax rate per $10,000 |
+| CHAS | Charles River dummy (1 if tract bounds the river) |
+| NOX | Nitric oxide concentration |
+| RM | Average rooms per dwelling |
+| AGE | Proportion of owner-occupied units built before 1940 |
+| DIS | Weighted distance to employment centers |
+| RAD | Accessibility index to radial highways |
+| TAX | Property tax rate per $10,000 |
 | PTRATIO | Pupil-teacher ratio by town |
-| B | 1000(Bk - 0.63)^2 where Bk is the proportion of Black residents |
-| LSTAT | % lower status population |
-| MEDV | Median value of owner-occupied homes (target) |
+| B | Proxy variable derived from Black population proportion — see note above |
+| LSTAT | % lower-status population |
+| MEDV | Median home value (target) |
 
----
+## Known limitations
 
-## Data Exploration & Visualization
+- Linear Regression only uses 3 manually picked features instead of a proper feature-selection pass, so the baseline is weaker than it needs to be.
+- No cross-validation — a single 80/20 split with `random_state=42`, so the reported numbers are one sample, not a stable estimate.
+- No hyperparameter tuning on the Random Forest (default 100 trees, no grid/random search).
+- Dataset is small (506 rows) and dated; results won't generalize to a real housing market.
 
-- Correlation analysis to find features most strongly associated with house prices:
-  - `RM` → positive correlation with price  
-  - `LSTAT` → strong negative correlation with price  
-  - `PTRATIO` → moderate negative correlation  
+## Possible improvements
 
-- Scatter plots with trend lines were used to **visualize relationships**:
-  - `% Lower Status vs Price`  
-  - `Rooms vs Price`  
-  - `Pupil-Teacher Ratio vs Price`  
+- Swap in California Housing dataset to drop the ethical baggage and get a larger, more realistic sample.
+- Cross-validation instead of a single train/test split for a stable performance estimate.
+- Hyperparameter search on Random Forest (`n_estimators`, `max_depth`, `min_samples_leaf`).
+- Try Gradient Boosting or XGBoost as a stronger baseline than Random Forest.
+- Feature importance analysis to explain which inputs actually drive the Random Forest's predictions.
 
----
-
-## Machine Learning Models
-
-### 1. Linear Regression
-
-- Used `RM`, `LSTAT`, `PTRATIO` as input features  
-- Trained and evaluated using `train_test_split`  
-- Mean Squared Error (MSE) ≈ 27.11  
-- Root Mean Squared Error (RMSE) ≈ 5.21 ($1000s)  
-
-### 2. Random Forest Regression
-
-- Used **all features** for prediction  
-- Improved model performance compared to Linear Regression  
-- Evaluated using MSE and RMSE  
-
----
-
-## Evaluation
-
-- Models were evaluated using:
-  - **Mean Squared Error (MSE)**  
-  - **Root Mean Squared Error (RMSE)**  
-- Predictions were visualized against actual prices using scatter plots with a **perfect prediction line**.  
-
----
-
-## Next Steps / Future Work
-
-- Deploy the trained model using **Flask** or **Streamlit** as a web application  
-- Hyperparameter tuning to improve Random Forest performance  
-- Feature engineering to improve predictive accuracy  
-- Try other ML algorithms such as Gradient Boosting or XGBoost  
-
----
-
-## Installation
-
-1. Clone the repository:
+## Running it
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/boston-housing-prediction.git
+pip install pandas numpy matplotlib scikit-learn
+jupyter notebook Project2/House_prices.ipynb
+```
