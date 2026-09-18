@@ -1,63 +1,85 @@
 # House Price Prediction
 
-Regression models predicting median house value from the Boston Housing dataset, comparing a simple linear baseline against Random Forest.
+An end-to-end **tabular regression notebook** that explores the classic Boston Housing dataset and compares an interpretable three-feature Linear Regression baseline with a 100-tree Random Forest. It demonstrates data inspection, visual analysis, model training, held-out evaluation, and prediction diagnostics.
 
-Note: this uses the classic Boston Housing dataset, which scikit-learn deprecated and removed from its built-in datasets in 2020 over an ethically questionable feature (a racial-composition proxy variable, `B`, included in the original data). Kept here for now since the model comparison is still valid, but flagging it — swapping to the California Housing dataset is the safer move for anything shown externally.
+> **Status:** Educational notebook/model comparison. No packaged training script, persisted model, service, deployment configuration, or requirements file is present.
 
-## What's here
+## Overview
 
-- Exploratory analysis: distribution of prices, correlation of each feature against `MEDV`, scatter plots with trend lines for the three strongest predictors (`RM`, `LSTAT`, `PTRATIO`)
-- Linear Regression baseline using `RM`, `LSTAT`, `PTRATIO` as inputs
-- Random Forest Regression using all 13 features
+`Project2/House_prices.ipynb` loads the repository-local `Project2/boston.csv` and predicts `MEDV`, median home value in $1,000s, from 13 predictors. It uses an 80/20 `train_test_split` with `random_state=42`. The Linear Regression baseline uses manually selected `RM`, `LSTAT`, and `PTRATIO`; the Random Forest uses all 13 predictors.
+
+## Features
+
+- Descriptive inspection, target/feature histograms, correlations, and scatter plots with fitted trend lines.
+- Linear Regression baseline on `RM`, `LSTAT`, and `PTRATIO`.
+- Random Forest Regression with `n_estimators=100` and `random_state=42`.
+- MSE/RMSE evaluation and predicted-versus-actual plots for both models.
+
+## Workflow
+
+```mermaid
+flowchart LR
+    A[Project2/boston.csv] --> B[Load and inspect with pandas]
+    B --> C[Explore distributions and correlations]
+    C --> D[80/20 split, random_state=42]
+    D --> E[Linear Regression: 3 features]
+    D --> F[Random Forest: 13 features, 100 trees]
+    E --> G[Predictions, MSE/RMSE, diagnostic plots]
+    F --> G
+```
 
 ## Results
 
+The notebook reports these metrics on its single held-out split:
+
 | Model | Features | MSE | RMSE |
-|---|---|---|---|
-| Linear Regression | RM, LSTAT, PTRATIO | 27.11 | 5.21 |
+|---|---|---:|---:|
+| Linear Regression | `RM`, `LSTAT`, `PTRATIO` | 27.11 | 5.21 |
 | Random Forest (100 trees) | All 13 features | 7.90 | 2.81 |
 
-Random Forest cuts RMSE by more than half over the linear baseline — expected, since it can capture non-linear relationships and interactions the linear model can't, and it's using the full feature set instead of three hand-picked columns.
+The Random Forest reduces RMSE by more than half on this split. These are not cross-validated or production performance estimates.
 
 ## Dataset
 
-506 houses, 13 features, target is `MEDV` (median home value in $1000s).
+`Project2/boston.csv` contains 506 data rows, 13 predictors, and the `MEDV` target. The schema is `CRIM`, `ZN`, `INDUS`, `CHAS`, `NOX`, `RM`, `AGE`, `DIS`, `RAD`, `TAX`, `PTRATIO`, `B`, `LSTAT`, and `MEDV`. The repository does not implement an external download step.
 
-| Feature | Description |
-|---|---|
-| CRIM | Per-capita crime rate by town |
-| ZN | Proportion of residential land zoned for large lots |
-| INDUS | Proportion of non-retail business acres per town |
-| CHAS | Charles River dummy (1 if tract bounds the river) |
-| NOX | Nitric oxide concentration |
-| RM | Average rooms per dwelling |
-| AGE | Proportion of owner-occupied units built before 1940 |
-| DIS | Weighted distance to employment centers |
-| RAD | Accessibility index to radial highways |
-| TAX | Property tax rate per $10,000 |
-| PTRATIO | Pupil-teacher ratio by town |
-| B | Proxy variable derived from Black population proportion — see note above |
-| LSTAT | % lower-status population |
-| MEDV | Median home value (target) |
+The classic Boston Housing dataset is dated and includes the ethically problematic `B` racial-composition proxy. It is retained because it is the data present in the repository, but should not be used for production or consequential housing decisions.
 
-## Known limitations
+## Repository structure
 
-- Linear Regression only uses 3 manually picked features instead of a proper feature-selection pass, so the baseline is weaker than it needs to be.
-- No cross-validation — a single 80/20 split with `random_state=42`, so the reported numbers are one sample, not a stable estimate.
-- No hyperparameter tuning on the Random Forest (default 100 trees, no grid/random search).
-- Dataset is small (506 rows) and dated; results won't generalize to a real housing market.
+```text
+.
+├── Project2/
+│   ├── House_prices.ipynb   # EDA, modeling, evaluation, and plots
+│   └── boston.csv            # Local data consumed by the notebook
+├── Project1/                 # Empty directory
+└── README.md
+```
 
-## Possible improvements
+The repository also contains a separate `Project_11_Smart Traffic Analytics and Congestion Prediction Platform/` directory with unrelated artifacts; it is not used by this notebook.
 
-- Swap in California Housing dataset to drop the ethical baggage and get a larger, more realistic sample.
-- Cross-validation instead of a single train/test split for a stable performance estimate.
-- Hyperparameter search on Random Forest (`n_estimators`, `max_depth`, `min_samples_leaf`).
-- Try Gradient Boosting or XGBoost as a stronger baseline than Random Forest.
-- Feature importance analysis to explain which inputs actually drive the Random Forest's predictions.
+## Tech stack
 
-## Running it
+Python 3, Jupyter Notebook, pandas, NumPy, Matplotlib, and scikit-learn. No package manifest is present.
+
+## Setup and usage
 
 ```bash
-pip install pandas numpy matplotlib scikit-learn
-jupyter notebook Project2/House_prices.ipynb
+git clone https://github.com/Anas-S-Muhammed/Houses-Prices-prediction.git
+cd Houses-Prices-prediction
+python -m pip install pandas numpy matplotlib scikit-learn jupyter
+cd Project2
+jupyter notebook House_prices.ipynb
 ```
+
+Run cells from top to bottom from `Project2/`; this working directory is required because the notebook reads `boston.csv` via a relative path. It prints example predictions and metrics and renders the analysis/diagnostic plots.
+
+## Limitations and future improvements
+
+The baseline uses three manually selected features, validation is a single split, and the Random Forest has no hyperparameter search. The data is small, dated, and ethically unsuitable for production use. Next steps would be a reviewed replacement dataset such as California Housing, a requirements file, robust data paths, cross-validation, model tuning, stronger baselines, and feature-importance/error analysis. None is implemented currently.
+
+No license file is present, so no open-source license is explicitly granted.
+
+## Author
+
+[Anas-S-Muhammed](https://github.com/Anas-S-Muhammed)
